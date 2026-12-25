@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vitality Toll — Health Degradation Simulator</title>
+  <meta name="description" content="Interactive animated game visualizing peer-reviewed health impacts of smoking, alcohol, junk food, and lifestyle habits on an animated avatar and X-ray organs." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-pulse" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">VITALITY TOLL</h1>
+          <p class="brand-sub">Research-Backed Body Degradation Game</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="segmented" role="group" aria-label="Game Mode">
+          <button type="button" class="seg-btn active" data-mode="sandbox">Sandbox</button>
+          <button type="button" class="seg-btn" data-mode="survival">Survival</button>
+        </div>
+
+        <button type="button" id="btn-xray" class="ctrl-btn" aria-pressed="false" title="Toggle X-Ray Organ View (X)">
+          <span class="ctrl-icon">🩻</span>
+          <span>X-Ray</span>
+        </button>
+
+        <button type="button" id="btn-mute" class="ctrl-btn" aria-pressed="false" title="Toggle Sound (M)">
+          <span class="ctrl-icon" id="mute-icon">🔊</span>
+          <span id="mute-label">Sound</span>
+        </button>
+
+        <button type="button" id="btn-sources" class="ctrl-btn" title="View Scientific Studies & Sources">
+          <span class="ctrl-icon">🔬</span>
+          <span>Science</span>
+        </button>
+
+        <button type="button" id="btn-reset" class="ctrl-btn ctrl-danger" title="Reset Avatar">
+          <span class="ctrl-icon">↺</span>
+          <span>Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Game Stage -->
+    <main class="game-grid">
+      <!-- Left HUD: Telemetry, Organs, Activity Log -->
+      <section class="panel hud-panel" aria-label="Biometrics and Organs">
+        <div class="card life-card">
+          <div class="card-head">
+            <span class="card-label">EST. LIFE EXPECTANCY</span>
+            <span id="vitality-pill" class="vitality-pill">100% VITALITY</span>
+          </div>
+          <div id="life-clock" class="life-clock">80y 0d 0h 0m</div>
+          <div class="life-meta">
+            <span id="time-lost-badge" class="delta-badge delta-neg">Lost: 0m</span>
+            <span id="time-gained-badge" class="delta-badge delta-pos hidden">Gained: +0m</span>
+          </div>
+        </div>
+
+        <!-- Survival Mode Panel (hidden in Sandbox) -->
+        <div id="survival-card" class="card survival-card hidden">
+          <div class="card-head">
+            <span class="card-label">SURVIVAL GOAL: REACH AGE 80</span>
+            <span id="age-display" class="age-display">Age 25.0</span>
+          </div>
+          <div class="meter-track">
+            <div id="age-bar" class="meter-fill meter-age" style="width: 0%"></div>
+          </div>
+          <div class="stress-row">
+            <span class="card-label">STRESS LOAD</span>
+            <span id="stress-display" class="stress-val">20%</span>
+          </div>
+          <div class="meter-track">
+            <div id="stress-bar" class="meter-fill meter-stress" style="width: 20%"></div>
+          </div>
+          <p class="survival-hint">Vices relieve stress fast but leave permanent organ scars. Balance with healthy habits to reach 80.</p>
+        </div>
+
+        <!-- 4 Organ Health Bars -->
+        <div class="card organs-card">
+          <div class="card-head">
+            <span class="card-label">INTERNAL ORGANS</span>
+            <span id="bpm-readout" class="bpm-readout">♥ 68 BPM</span>
+          </div>
+          <div id="organ-bars" class="organ-bars"></div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="card log-card">
+          <div class="card-head">
+            <span class="card-label">DAMAGE &amp; HABIT LOG</span>
+            <span id="log-count" class="muted-note">0 actions</span>
+          </div>
+          <ul id="activity-log" class="activity-log">
+            <li class="log-empty">Press any habit button to test its real-world toll on the body.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Center Stage: Animated Avatar + Particles + Floating Callouts -->
+      <section class="panel stage-panel" aria-label="Animated Avatar Stage">
+        <div class="stage-top-badges">
+          <span id="stage-badge" class="stage-badge stage-0">Stage 0 · Thriving</span>
+          <button type="button" id="stage-xray-chip" class="xray-chip">Normal View</button>
+        </div>
+
+        <div id="stage-viewport" class="stage-viewport">
+          <div class="xray-scanlines" aria-hidden="true"></div>
+          <div id="avatar-mount" class="avatar-mount"></div>
+          <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
+          <div id="callout-layer" class="callout-layer" aria-live="polite"></div>
+        </div>
+
+        <div class="stage-footer">
+          <span id="stage-tip" class="stage-tip">Tip: Flip <strong>X-Ray (X)</strong> to inspect live Lungs, Heart, Liver &amp; Brain degradation.</span>
+        </div>
+      </section>
+
+      <!-- Right Panel: Action Deck -->
+      <section class="panel deck-panel" aria-label="Habit Action Deck">
+        <div class="deck-header">
+          <span class="card-label">DOSE MULTIPLIER</span>
+          <div id="multiplier-group" class="segmented segmented-sm" role="group" aria-label="Dose Multiplier"></div>
+        </div>
+
+        <div class="deck-section">
+          <div class="section-title-row">
+            <h2 class="section-title">Vices &amp; Risk Factors</h2>
+            <span class="muted-note">Keys 1–8</span>
+          </div>
+          <div id="vice-grid" class="action-grid"></div>
+        </div>
+
+        <div id="recovery-section" class="deck-section hidden">
+          <div class="section-title-row">
+            <h2 class="section-title recovery-title">Healthy Recovery (Survival)</h2>
+            <span class="muted-note">Keys Q W E R</span>
+          </div>
+          <div id="recovery-grid" class="action-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- End-of-Life / Victory Modal -->
+  <div id="end-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="end-modal-title">
+    <div class="modal-card">
+      <div id="end-modal-badge" class="modal-badge">CRITICAL COLLAPSE</div>
+      <h2 id="end-modal-title" class="modal-title">Avatar Collapsed</h2>
+      <p id="end-modal-subtitle" class="modal-subtitle"></p>
+      <div id="end-modal-stats" class="modal-stats"></div>
+      <div id="end-modal-habits" class="modal-habits"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-play-again" class="primary-btn">Play Again</button>
+        <button type="button" id="btn-inspect-body" class="ctrl-btn">Inspect Body</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Science & Sources Modal -->
+  <div id="sources-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sources-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head-row">
+        <div>
+          <div class="modal-badge modal-badge-info">PEER-REVIEWED RESEARCH</div>
+          <h2 id="sources-modal-title" class="modal-title">Science &amp; Sources</h2>
+        </div>
+        <button type="button" id="btn-close-sources" class="ctrl-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="disclaimer-box">
+        <strong>Educational Context:</strong> "Minutes of healthy life lost/gained" are population-level statistical averages from epidemiological models (Disability-Adjusted Life Years &amp; life tables), not literal countdown timers for an individual person. Organ visual degradation is scaled for interactive clarity.
+      </p>
+      <div id="sources-table-wrap" class="sources-table-wrap"></div>
+      <div id="sources-citations" class="sources-citations"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
