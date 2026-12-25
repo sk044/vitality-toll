@@ -238,11 +238,15 @@ export function renderAvatar(container) {
             </g>
 
             <!-- Organ callout tags in X-ray -->
-            <g font-family="ui-monospace, monospace" font-size="8.5" fill="#67e8f9" opacity="0.9">
-              <text x="210" y="82">BRAIN</text>
-              <text x="210" y="200">LUNGS</text>
-              <text x="210" y="220">HEART</text>
-              <text x="210" y="264">LIVER</text>
+            <g font-family="ui-monospace, monospace" font-size="8.5" fill="#67e8f9" opacity="0.92">
+              <line x1="188" y1="78" x2="234" y2="78" stroke="#22d3ee" stroke-width="0.9" stroke-opacity="0.55" />
+              <text x="238" y="81">BRAIN</text>
+              <line x1="196" y1="196" x2="234" y2="196" stroke="#22d3ee" stroke-width="0.9" stroke-opacity="0.55" />
+              <text x="238" y="199">LUNGS</text>
+              <line x1="176" y1="216" x2="234" y2="216" stroke="#22d3ee" stroke-width="0.9" stroke-opacity="0.55" />
+              <text x="238" y="219">HEART</text>
+              <line x1="174" y1="260" x2="234" y2="260" stroke="#22d3ee" stroke-width="0.9" stroke-opacity="0.55" />
+              <text x="238" y="263">LIVER</text>
             </g>
           </g>
 

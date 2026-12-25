@@ -68,6 +68,7 @@ let state = createInitialState('sandbox');
 let selectedMultiplier = 1;
 let xrayEnabled = false;
 let endModalShown = false;
+let calloutSlot = 0;
 
 const avatar = renderAvatar(els.avatarMount);
 const particles = createParticleSystem(els.particleCanvas);
@@ -178,8 +179,11 @@ function spawnCallout(text, isPositive) {
   const el = document.createElement('div');
   el.className = `floating-callout ${isPositive ? 'pos' : 'neg'}`;
   el.textContent = text;
-  const offset = (Math.random() - 0.5) * 44;
-  el.style.left = `calc(50% + ${offset.toFixed(0)}px)`;
+  const slot = calloutSlot % 3;
+  calloutSlot += 1;
+  const offset = (slot - 1) * 32;
+  el.style.left = `calc(50% + ${offset}px)`;
+  el.style.top = `${22 + slot * 9}%`;
   els.calloutLayer.appendChild(el);
   setTimeout(() => el.remove(), 1180);
 }
@@ -237,10 +241,12 @@ function renderAll() {
   // Life clock & badges
   els.lifeClock.textContent = formatLifeExpectancy(state.lifeExpectancyMinutes);
   els.vitalityPill.textContent = `${Math.round(state.vitality)}% VITALITY`;
-  els.timeLostBadge.textContent = `Lost: ${formatMinutesDelta(-state.minutesLost)}`;
+  els.timeLostBadge.textContent =
+    state.minutesLost > 0 ? `Lost: ${formatMinutesDelta(-state.minutesLost)}` : 'Lost: 0m';
   if (state.minutesGained > 0 || state.mode === 'survival') {
     els.timeGainedBadge.classList.remove('hidden');
-    els.timeGainedBadge.textContent = `Gained: ${formatMinutesDelta(state.minutesGained)}`;
+    els.timeGainedBadge.textContent =
+      state.minutesGained > 0 ? `Gained: ${formatMinutesDelta(state.minutesGained)}` : 'Gained: 0m';
   } else {
     els.timeGainedBadge.classList.add('hidden');
   }
