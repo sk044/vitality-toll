@@ -33,11 +33,21 @@ const els = {
   muteIcon: document.getElementById('mute-icon'),
   muteLabel: document.getElementById('mute-label'),
   btnSources: document.getElementById('btn-sources'),
+  btnInstall: document.getElementById('btn-install'),
   btnReset: document.getElementById('btn-reset'),
   lifeClock: document.getElementById('life-clock'),
   vitalityPill: document.getElementById('vitality-pill'),
   timeLostBadge: document.getElementById('time-lost-badge'),
   timeGainedBadge: document.getElementById('time-gained-badge'),
+  miniLifeClock: document.getElementById('mini-life-clock'),
+  miniVitality: document.getElementById('mini-vitality'),
+  miniLost: document.getElementById('mini-lost'),
+  miniOrgans: {
+    lungs: document.getElementById('mini-lungs'),
+    liver: document.getElementById('mini-liver'),
+    heart: document.getElementById('mini-heart'),
+    brain: document.getElementById('mini-brain'),
+  },
   survivalCard: document.getElementById('survival-card'),
   ageDisplay: document.getElementById('age-display'),
   ageBar: document.getElementById('age-bar'),
@@ -119,7 +129,10 @@ function buildStaticUI() {
           <span class="action-icon" aria-hidden="true">${a.icon}</span>
           <span class="action-hotkey">${a.hotkey}</span>
         </div>
-        <span class="action-name">${a.name}</span>
+        <span class="action-name">
+          <span class="name-full">${a.name}</span>
+          <span class="name-short">${a.shortName || a.name}</span>
+        </span>
         <div class="action-meta">
           <span class="action-cost" data-cost-for="${a.id}">${formatMinutesDelta(a.minutesDelta)}</span>
           <span class="action-organs">${a.primaryOrgans.join(' · ')}</span>
@@ -247,10 +260,15 @@ function renderAll() {
   updateAvatarVisuals(avatar, visual, state);
 
   // Life clock & badges
-  els.lifeClock.textContent = formatLifeExpectancy(state.lifeExpectancyMinutes);
-  els.vitalityPill.textContent = `${Math.round(state.vitality)}% VITALITY`;
-  els.timeLostBadge.textContent =
+  const formattedClock = formatLifeExpectancy(state.lifeExpectancyMinutes);
+  const lostLabel =
     state.minutesLost > 0 ? `Lost: ${formatMinutesDelta(-state.minutesLost)}` : 'Lost: 0m';
+  els.lifeClock.textContent = formattedClock;
+  els.vitalityPill.textContent = `${Math.round(state.vitality)}% VITALITY`;
+  els.timeLostBadge.textContent = lostLabel;
+  if (els.miniLifeClock) els.miniLifeClock.textContent = formattedClock;
+  if (els.miniVitality) els.miniVitality.textContent = `${Math.round(state.vitality)}%`;
+  if (els.miniLost) els.miniLost.textContent = lostLabel;
   if (state.minutesGained > 0 || state.mode === 'survival') {
     els.timeGainedBadge.classList.remove('hidden');
     els.timeGainedBadge.textContent =
@@ -285,6 +303,7 @@ function renderAll() {
     const fillEl = document.getElementById(`organ-fill-${organId}`);
     const scarBarEl = document.getElementById(`organ-scarbar-${organId}`);
     if (valEl) valEl.textContent = `${val}%`;
+    if (els.miniOrgans[organId]) els.miniOrgans[organId].textContent = `${val}%`;
     if (scarEl) scarEl.textContent = scar > 0 ? `(scar ${scar}%)` : '';
     if (fillEl) {
       fillEl.style.width = `${val}%`;
@@ -476,6 +495,39 @@ function bindEvents() {
   });
 
   window.addEventListener('resize', () => particles.resize());
+
+  // Android Chrome PWA install prompt + Service Worker registration
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (els.btnInstall) els.btnInstall.classList.remove('hidden');
+  });
+
+  if (els.btnInstall) {
+    els.btnInstall.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch {
+        // Ignore dismissed prompt errors
+      }
+      deferredInstallPrompt = null;
+      els.btnInstall.classList.add('hidden');
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (els.btnInstall) els.btnInstall.classList.add('hidden');
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 }
 
 // Animation & Survival Tick Loop

@@ -84,6 +84,7 @@ export const ACTIONS = Object.freeze({
   cigarette: {
     id: 'cigarette',
     name: 'Cigarette',
+    shortName: 'Smoke',
     category: 'vice',
     icon: '🚬',
     hotkey: '1',
@@ -100,6 +101,7 @@ export const ACTIONS = Object.freeze({
   beer: {
     id: 'beer',
     name: 'Pint of Beer',
+    shortName: 'Beer',
     category: 'vice',
     icon: '🍺',
     hotkey: '2',
@@ -116,6 +118,7 @@ export const ACTIONS = Object.freeze({
   liquor: {
     id: 'liquor',
     name: 'Hard Liquor Shot',
+    shortName: 'Liquor',
     category: 'vice',
     icon: '🥃',
     hotkey: '3',
@@ -132,6 +135,7 @@ export const ACTIONS = Object.freeze({
   vape: {
     id: 'vape',
     name: 'Vape Session',
+    shortName: 'Vape',
     category: 'vice',
     icon: '💨',
     hotkey: '4',
@@ -148,6 +152,7 @@ export const ACTIONS = Object.freeze({
   fast_food: {
     id: 'fast_food',
     name: 'Fast Food Meal',
+    shortName: 'Fast Food',
     category: 'vice',
     icon: '🍔',
     hotkey: '5',
@@ -164,6 +169,7 @@ export const ACTIONS = Object.freeze({
   soda: {
     id: 'soda',
     name: 'Energy / Sugary Soda',
+    shortName: 'Soda',
     category: 'vice',
     icon: '🥤',
     hotkey: '6',
@@ -180,6 +186,7 @@ export const ACTIONS = Object.freeze({
   sedentary: {
     id: 'sedentary',
     name: '1 Hr Screen Binge',
+    shortName: 'Screen',
     category: 'vice',
     icon: '🛋️',
     hotkey: '7',
@@ -196,6 +203,7 @@ export const ACTIONS = Object.freeze({
   all_nighter: {
     id: 'all_nighter',
     name: 'All-Nighter',
+    shortName: 'No Sleep',
     category: 'vice',
     icon: '🌙',
     hotkey: '8',
@@ -212,6 +220,7 @@ export const ACTIONS = Object.freeze({
   water: {
     id: 'water',
     name: 'Hydrate (Water)',
+    shortName: 'Water',
     category: 'recovery',
     icon: '💧',
     hotkey: 'q',
@@ -228,6 +237,7 @@ export const ACTIONS = Object.freeze({
   exercise: {
     id: 'exercise',
     name: '30m Brisk Run',
+    shortName: 'Run',
     category: 'recovery',
     icon: '🏃',
     hotkey: 'w',
@@ -244,6 +254,7 @@ export const ACTIONS = Object.freeze({
   healthy_meal: {
     id: 'healthy_meal',
     name: 'Nuts & Greens Meal',
+    shortName: 'Healthy',
     category: 'recovery',
     icon: '🥗',
     hotkey: 'e',
@@ -260,6 +271,7 @@ export const ACTIONS = Object.freeze({
   sleep: {
     id: 'sleep',
     name: 'Full 8h Sleep',
+    shortName: 'Sleep',
     category: 'recovery',
     icon: '😴',
     hotkey: 'r',

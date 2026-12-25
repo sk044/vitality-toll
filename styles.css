@@ -160,6 +160,20 @@ html, body {
   background: rgba(244, 63, 94, 0.18);
 }
 
+.ctrl-install {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.18);
+  color: #a7f3d0;
+}
+
+.mobile-only {
+  display: none;
+}
+
+.name-short {
+  display: none;
+}
+
 /* Main Layout */
 .game-grid {
   display: grid;
@@ -1011,22 +1025,155 @@ html, body {
 }
 
 @media (max-width: 680px) {
+  .mobile-only {
+    display: flex;
+  }
   .app-shell {
-    padding: 10px 10px 18px;
+    padding: 8px 8px 18px;
+    gap: 8px;
   }
   .top-bar {
-    padding: 10px 12px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .brand-title {
+    font-size: 0.95rem;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .top-controls {
+    gap: 5px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .seg-btn {
+    padding: 5px 9px;
+    font-size: 0.73rem;
+  }
+  .ctrl-btn {
+    padding: 5px 8px;
+    font-size: 0.73rem;
+    gap: 4px;
   }
   .game-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .panel {
+    padding: 10px;
+  }
+  .stage-panel {
+    order: 1;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .deck-panel {
+    order: 2;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+  .hud-panel {
+    order: 3;
+    gap: 8px;
   }
   .stage-viewport {
-    max-width: 270px;
+    max-width: 190px;
+    aspect-ratio: 320 / 385;
   }
-  .life-clock {
-    font-size: 1.3rem;
+  .stage-footer {
+    display: none;
+  }
+  .mobile-mini-hud {
+    width: 100%;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--border);
+  }
+  .mini-hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .mini-clock {
+    color: #ffffff;
+  }
+  .mini-vitality {
+    color: #6ee7b7;
+  }
+  .mini-lost {
+    color: #fda4af;
+  }
+  .mini-organs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .mini-organs strong {
+    color: var(--text);
+  }
+  .deck-header {
+    gap: 6px;
+  }
+  .section-title-row {
+    margin-bottom: 5px;
+  }
+  .section-title {
+    font-size: 0.78rem;
+  }
+  .section-title-row .muted-note {
+    display: none;
   }
   .action-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .action-btn {
+    align-items: center;
+    text-align: center;
+    padding: 6px 3px 5px;
+    gap: 2px;
+    border-radius: 9px;
+  }
+  .action-top {
+    justify-content: center;
+  }
+  .action-icon {
+    font-size: 1.12rem;
+  }
+  .action-hotkey,
+  .action-organs {
+    display: none;
+  }
+  .name-full {
+    display: none;
+  }
+  .name-short {
+    display: inline;
+  }
+  .action-name {
+    font-size: 0.68rem;
+    line-height: 1.1;
+  }
+  .action-meta {
+    justify-content: center;
+  }
+  .action-cost {
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+  .life-clock {
+    font-size: 1.25rem;
   }
 }
