@@ -566,8 +566,8 @@ html, body {
 }
 
 .avatar-svg[data-collapsed="true"] .avatar-rig {
-  transform-origin: 160px 395px;
-  transform: translateY(28px) rotate(72deg);
+  transform-origin: 160px 240px;
+  transform: translate(-6px, 56px) scale(0.68) rotate(82deg);
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

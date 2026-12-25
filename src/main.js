@@ -15,7 +15,13 @@ import {
   formatLifeExpectancy,
   formatMinutesDelta,
 } from './engine.js';
-import { renderAvatar, updateAvatarVisuals, setXrayMode, triggerActionPose } from './avatar.js';
+import {
+  renderAvatar,
+  updateAvatarVisuals,
+  setXrayMode,
+  triggerActionPose,
+  clearActionPose,
+} from './avatar.js';
 import { createParticleSystem } from './particles.js';
 import { createAudioEngine } from './audio.js';
 
@@ -68,6 +74,7 @@ let state = createInitialState('sandbox');
 let selectedMultiplier = 1;
 let xrayEnabled = false;
 let endModalShown = false;
+let endModalTimer = null;
 let calloutSlot = 0;
 
 const avatar = renderAvatar(els.avatarMount);
@@ -189,7 +196,8 @@ function spawnCallout(text, isPositive) {
 }
 
 function showEndModal() {
-  if (endModalShown) return;
+  endModalTimer = null;
+  if (state.status === 'alive' || endModalShown) return;
   endModalShown = true;
 
   const won = state.status === 'survived';
@@ -318,13 +326,13 @@ function renderAll() {
   });
 
   // Trigger end modal if newly ended
-  if (state.status !== 'alive' && !endModalShown) {
+  if (state.status !== 'alive' && !endModalShown && !endModalTimer) {
     if (state.status === 'collapsed') {
       audio.playCollapse();
     } else if (state.status === 'survived') {
       audio.playVictory();
     }
-    setTimeout(showEndModal, 620);
+    endModalTimer = setTimeout(showEndModal, 620);
   }
 }
 
@@ -333,7 +341,11 @@ function handleAction(actionId) {
   if (!event) return;
   state = nextState;
 
-  triggerActionPose(avatar, event.actionId, event.pose);
+  if (event.collapsed) {
+    clearActionPose(avatar);
+  } else {
+    triggerActionPose(avatar, event.actionId, event.pose);
+  }
   particles.emit(event.effect);
   audio.playEffect(event.effect);
 
@@ -347,6 +359,19 @@ function handleAction(actionId) {
 }
 
 function resetGame(mode = state.mode) {
+  const modeChanged = mode !== state.mode;
+  if (endModalTimer) {
+    clearTimeout(endModalTimer);
+    endModalTimer = null;
+  }
+  clearActionPose(avatar);
+  if (modeChanged) {
+    selectedMultiplier = 1;
+    els.multiplierGroup.querySelectorAll('[data-mult]').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.mult) === selectedMultiplier);
+    });
+    updateActionCostLabels();
+  }
   state = createInitialState(mode);
   endModalShown = false;
   els.endModal.classList.add('hidden');

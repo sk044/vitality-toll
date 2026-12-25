@@ -338,10 +338,21 @@ export function setXrayMode(handle, enabled) {
   handle.svg.dataset.xray = enabled ? 'true' : 'false';
 }
 
+const POSE_CLASSES = ['pose-cough', 'pose-wobble', 'pose-jitter', 'pose-slump', 'pose-heal'];
+
+export function clearActionPose(handle) {
+  if (!handle || !handle.svg) return;
+  if (handle.poseTimer) {
+    clearTimeout(handle.poseTimer);
+    handle.poseTimer = null;
+  }
+  handle.rig.classList.remove(...POSE_CLASSES);
+  handle.propSlot.innerHTML = '';
+}
+
 export function triggerActionPose(handle, actionId, pose = 'cough') {
   if (!handle || !handle.svg) return;
-  const poseClasses = ['pose-cough', 'pose-wobble', 'pose-jitter', 'pose-slump', 'pose-heal'];
-  handle.rig.classList.remove(...poseClasses);
+  clearActionPose(handle);
 
   // Force reflow so repeated clicks re-trigger the keyframe cleanly
   void handle.rig.getBoundingClientRect();
@@ -350,12 +361,7 @@ export function triggerActionPose(handle, actionId, pose = 'cough') {
   handle.rig.classList.add(cls);
   handle.propSlot.innerHTML = PROP_SVGS[actionId] || '';
 
-  if (handle.poseTimer) {
-    clearTimeout(handle.poseTimer);
-  }
   handle.poseTimer = setTimeout(() => {
-    handle.rig.classList.remove(...poseClasses);
-    handle.propSlot.innerHTML = '';
-    handle.poseTimer = null;
+    clearActionPose(handle);
   }, 900);
 }

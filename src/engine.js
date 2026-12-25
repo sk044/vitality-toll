@@ -190,12 +190,12 @@ export function tickSurvival(state, dtSeconds) {
 
   const cappedDt = Math.min(dt, 5);
   const nextAge = Math.min(state.targetAgeYears, state.currentAgeYears + cappedDt * 0.45);
-  const nextStress = round1(clamp(state.stress + cappedDt * 3.8, 0, 100));
+  const nextStress = clamp(state.stress + cappedDt * 3.8, 0, 100);
   const nextOrgans = { ...state.organs };
 
   if (nextStress >= 95) {
-    nextOrgans.heart = round1(clamp(nextOrgans.heart - cappedDt * 1.4, 0, 100));
-    nextOrgans.brain = round1(clamp(nextOrgans.brain - cappedDt * 1.2, 0, 100));
+    nextOrgans.heart = clamp(nextOrgans.heart - cappedDt * 1.4, 0, 100);
+    nextOrgans.brain = clamp(nextOrgans.brain - cappedDt * 1.2, 0, 100);
   }
 
   const nextVitality = computeVitality(nextOrgans);
@@ -210,7 +210,7 @@ export function tickSurvival(state, dtSeconds) {
     return {
       ...state,
       status: 'collapsed',
-      currentAgeYears: round1(Math.min(nextAge, state.targetAgeYears)),
+      currentAgeYears: Math.min(nextAge, state.targetAgeYears),
       stress: nextStress,
       organs: nextOrgans,
       vitality: nextVitality,
@@ -231,7 +231,7 @@ export function tickSurvival(state, dtSeconds) {
 
   return {
     ...state,
-    currentAgeYears: round1(nextAge),
+    currentAgeYears: nextAge,
     stress: nextStress,
     organs: nextOrgans,
     vitality: nextVitality,
@@ -290,7 +290,7 @@ export function getAvatarStage(state) {
     label,
     collapsed,
     skinColor,
-    postureDeg: round1(collapsed ? 26 : lerp(0, 14, damageRatio)),
+    postureDeg: round1(collapsed ? 0 : lerp(0, 14, damageRatio)),
     eyeBagOpacity: round1(clamp(lerp(0, 0.95, Math.max(damageRatio, brainDmg * 0.9)), 0, 1)),
     eyeRedness: round1(clamp((1 - Math.min(state.organs.liver, state.organs.brain) / 100) * 0.85, 0, 0.85)),
     hairOpacity: round1(clamp(lerp(1, 0.42, damageRatio), 0.35, 1)),

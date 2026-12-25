@@ -98,9 +98,32 @@ test('avatar visual stage progresses from 0 (Thriving) to 4 (Collapsed) and dura
   const collapsed = applyAction(healthy, 'liquor', 365).state;
   assert.equal(getAvatarStage(collapsed).stage, 4);
   assert.equal(getAvatarStage(collapsed).collapsed, true);
+  assert.equal(getAvatarStage(collapsed).postureDeg, 0);
 
   assert.equal(formatMinutesDelta(-20), '-20m');
   assert.equal(formatMinutesDelta(-200), '-3h 20m');
   assert.equal(formatMinutesDelta(-7300), '-5d 1h');
   assert.equal(formatMinutesDelta(35), '+35m');
+});
+
+test('tickSurvival is invariant to small timestep granularity (no rounding freeze or drift)', () => {
+  let fine = createInitialState('survival');
+  for (let i = 0; i < 100; i++) {
+    fine = tickSurvival(fine, 0.1);
+  }
+  let coarse = createInitialState('survival');
+  coarse = tickSurvival(coarse, 5);
+  coarse = tickSurvival(coarse, 5);
+
+  assert.ok(Math.abs(fine.currentAgeYears - 29.5) < 0.01, `expected ~29.5, got ${fine.currentAgeYears}`);
+  assert.ok(Math.abs(fine.currentAgeYears - coarse.currentAgeYears) < 0.01);
+  assert.ok(Math.abs(fine.stress - coarse.stress) < 0.01);
+
+  // High-stress chronic organ decay must not freeze at 60fps
+  let stressedFine = { ...createInitialState('survival'), stress: 98 };
+  for (let i = 0; i < 60; i++) {
+    stressedFine = tickSurvival(stressedFine, 1 / 60);
+  }
+  assert.ok(stressedFine.organs.heart < 99.0, `expected heart decay at 60fps, got ${stressedFine.organs.heart}`);
+  assert.ok(stressedFine.organs.brain < 99.0, `expected brain decay at 60fps, got ${stressedFine.organs.brain}`);
 });
